@@ -2,6 +2,9 @@
 
 [![Live experience](https://img.shields.io/badge/Live-product.ntdesweb.dev-f04a24?style=for-the-badge&labelColor=e9e4da)](https://product.ntdesweb.dev/)
 
+- **Live experience:** https://product.ntdesweb.dev/
+- **Explore more NTDESWEB experiments:** https://fx.ntdesweb.dev/
+
 A cinematic product-presentation system expressed through HALO/01, a clearly labeled speculative spatial-audio object. The showcase demonstrates responsive lighting, exploded anatomy, internal view, hotspots, zoom, free rotation and live material changes without turning into an e-commerce landing page.
 
 ![Interactive Product Showcase preview](assets/preview.gif)
