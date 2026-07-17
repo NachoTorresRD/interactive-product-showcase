@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Interactive Product Showcase — A real-time WebGL product story</title>
+  <meta name="description" content="A cinematic WebGL product showcase with responsive light, exploded view, internal architecture, hotspots and live material changes.">
+  <meta name="theme-color" content="#e9e4da">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://product.ntdesweb.dev/">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Interactive Product Showcase">
+  <meta property="og:description" content="A speculative audio object becomes a cinematic product system.">
+  <meta property="og:url" content="https://product.ntdesweb.dev/">
+  <meta property="og:image" content="https://product.ntdesweb.dev/assets/og-product.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Interactive Product Showcase">
+  <meta name="twitter:description" content="Explode, inspect and recolor a product rendered in real time.">
+  <meta name="twitter:image" content="https://product.ntdesweb.dev/assets/og-product.png">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"CreativeWork","name":"Interactive Product Showcase","url":"https://product.ntdesweb.dev/","creator":{"@type":"Person","name":"Nacho Torres","url":"https://github.com/NachoTorresRD"},"genre":"Interactive Product Visualization","inLanguage":"en"}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#narrative">Skip to product narrative</a>
+
+  <div class="materialize" id="materialize" role="status" aria-live="polite">
+    <div class="materialize-word" aria-hidden="true"><span>H</span><span>0</span><span>1</span></div>
+    <div class="materialize-line"><i id="materialize-fill"></i></div>
+    <p>Materializing concept object <b id="materialize-value">00</b></p>
+  </div>
+
+  <canvas id="product-canvas" aria-hidden="true"></canvas>
+  <div class="studio-light" aria-hidden="true"></div>
+  <div class="paper-noise" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="#arrival" aria-label="HALO 01 showcase, return to beginning"><b>H/01</b><span>Object study<br>NTDESWEB</span></a>
+    <div class="mode-readout" aria-hidden="true"><span>Mode</span><b id="mode-readout">Unified object</b></div>
+    <button class="view-control" id="view-control" type="button" aria-pressed="false"><span>Free view</span><i aria-hidden="true"></i></button>
+  </header>
+
+  <nav class="sequence" aria-label="Product showcase chapters">
+    <ol>
+      <li><a href="#arrival" data-sequence="0"><span>01</span><i></i><b>Arrival</b></a></li>
+      <li><a href="#response" data-sequence="1"><span>02</span><i></i><b>Response</b></a></li>
+      <li><a href="#anatomy" data-sequence="2"><span>03</span><i></i><b>Anatomy</b></a></li>
+      <li><a href="#inside" data-sequence="3"><span>04</span><i></i><b>Inside</b></a></li>
+      <li><a href="#material" data-sequence="4"><span>05</span><i></i><b>Material</b></a></li>
+      <li><a href="#resolution" data-sequence="5"><span>06</span><i></i><b>Resolve</b></a></li>
+    </ol>
+  </nav>
+
+  <main id="narrative">
+    <section class="scene scene--arrival" id="arrival" data-scene="0" data-mode="Unified object">
+      <div class="scene-copy">
+        <p class="overline">Speculative object / Not for sale</p>
+        <h1>Show the feeling.<br><em>Then the product.</em></h1>
+        <p class="summary">HALO/01 is a fictional spatial-audio object created to demonstrate how a premium product can be experienced—not merely displayed.</p>
+        <div class="scroll-cue" aria-hidden="true"><span>Scroll to disassemble</span><i></i></div>
+      </div>
+      <p class="object-id">OBJECT H/01<br>REAL-TIME STUDY</p>
+    </section>
+
+    <section class="scene scene--right" id="response" data-scene="1" data-mode="Responsive form">
+      <div class="scene-copy">
+        <p class="overline">01 / Responsive form</p>
+        <h2>It notices<br><em>you.</em></h2>
+        <p>Move the pointer. Form, camera and studio light react with different weight, creating a physical sense of presence.</p>
+        <div class="spec-line"><span>Input</span><b>Pointer + touch</b></div>
+      </div>
+    </section>
+
+    <section class="scene" id="anatomy" data-scene="2" data-mode="Exploded anatomy">
+      <div class="scene-copy">
+        <p class="overline">02 / Exploded anatomy</p>
+        <h2>Every layer<br><em>earns its place.</em></h2>
+        <p>Shell, cushion, acoustic driver, diaphragm and control core separate along a single engineered axis.</p>
+        <div class="spec-line"><span>Assembly</span><b>14 procedural parts</b></div>
+      </div>
+    </section>
+
+    <section class="scene scene--right scene--dark" id="inside" data-scene="3" data-mode="Internal view">
+      <div class="scene-copy">
+        <p class="overline">03 / Internal view</p>
+        <h2>Make the invisible<br><em>the hero.</em></h2>
+        <p>The outer volume recedes. Internal architecture becomes the visual signature instead of a hidden technical detail.</p>
+        <div class="spec-line"><span>View</span><b>Translucent shell</b></div>
+      </div>
+    </section>
+
+    <section class="scene" id="material" data-scene="4" data-mode="Material laboratory">
+      <div class="scene-copy">
+        <p class="overline">04 / Material laboratory</p>
+        <h2>One form.<br><em>Four attitudes.</em></h2>
+        <p>Color changes the reading of an object before a single word does. Choose a material state and watch light respond.</p>
+        <fieldset class="finish-picker">
+          <legend>Choose finish</legend>
+          <button type="button" class="is-active" data-finish="carbon" aria-pressed="true"><i style="--finish:#171918"></i><span>Carbon</span></button>
+          <button type="button" data-finish="bone" aria-pressed="false"><i style="--finish:#d7d1c5"></i><span>Bone</span></button>
+          <button type="button" data-finish="signal" aria-pressed="false"><i style="--finish:#f04a24"></i><span>Signal</span></button>
+          <button type="button" data-finish="cobalt" aria-pressed="false"><i style="--finish:#315de0"></i><span>Cobalt</span></button>
+        </fieldset>
+      </div>
+    </section>
+
+    <section class="scene scene--right scene--final" id="resolution" data-scene="5" data-mode="Resolved object">
+      <div class="scene-copy">
+        <p class="overline">05 / Resolution</p>
+        <h2>A product story<br><em>you can feel.</em></h2>
+        <p>No cart. No price. Just a reusable visual language for making any object impossible to ignore.</p>
+        <a class="replay" href="#arrival"><span>Replay experience</span><i aria-hidden="true">↗</i></a>
+      </div>
+      <p class="credit">Concept, direction and engineering<br><a href="https://github.com/NachoTorresRD" target="_blank" rel="noreferrer">Nacho Torres</a></p>
+    </section>
+  </main>
+
+  <div class="hotspots" id="hotspots">
+    <button type="button" class="hotspot" data-hotspot="driver" aria-expanded="false"><i></i><span><b>40 mm field driver</b><small>Procedural acoustic core</small></span></button>
+    <button type="button" class="hotspot" data-hotspot="core" aria-expanded="false"><i></i><span><b>Control core</b><small>Internal signal layer</small></span></button>
+    <button type="button" class="hotspot" data-hotspot="band" aria-expanded="false"><i></i><span><b>Suspended band</b><small>Adaptive geometry</small></span></button>
+  </div>
+
+  <div class="zoom-control" aria-label="Camera zoom controls">
+    <button id="zoom-out" type="button" aria-label="Zoom out">−</button><span id="zoom-value">100</span><button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+  </div>
+  <div class="progress" aria-hidden="true"><i id="progress-fill"></i></div>
+  <p class="sr-only" id="interaction-status" role="status" aria-live="polite"></p>
+  <noscript><p class="no-script">This interactive product visualization requires JavaScript and WebGL. The complete narrative remains available as text.</p></noscript>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
