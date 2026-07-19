@@ -110,13 +110,14 @@
   rig.add(product);
   scene.add(rig);
 
-  const shellMaterial = new THREE.MeshPhysicalMaterial({ color: finishes.carbon.shell, metalness: .62, roughness: finishes.carbon.roughness, clearcoat: .85, clearcoatRoughness: .12, transparent: true });
-  const metalMaterial = new THREE.MeshStandardMaterial({ color: finishes.carbon.metal, metalness: .92, roughness: .22 });
-  const cushionMaterial = new THREE.MeshPhysicalMaterial({ color: 0x0b0c0c, roughness: .82, sheen: .8, sheenColor: 0x5c5c58 });
+  const shellMaterial = new THREE.MeshPhysicalMaterial({ color: finishes.carbon.shell, metalness: .76, roughness: finishes.carbon.roughness, clearcoat: .78, clearcoatRoughness: .16, transparent: true });
+  const metalMaterial = new THREE.MeshStandardMaterial({ color: finishes.carbon.metal, metalness: .94, roughness: .18 });
+  const cushionMaterial = new THREE.MeshPhysicalMaterial({ color: 0x080909, roughness: .9, sheen: .92, sheenColor: 0x7a756c });
   const accentMaterial = new THREE.MeshStandardMaterial({ color: finishes.carbon.accent, emissive: finishes.carbon.accent, emissiveIntensity: .32, metalness: .3, roughness: .34 });
   const membraneMaterial = new THREE.MeshPhysicalMaterial({ color: 0xb9c1be, metalness: .66, roughness: .18, transmission: .12, transparent: true, opacity: .88 });
   const coreMaterial = new THREE.MeshStandardMaterial({ color: 0x151515, emissive: 0xf04a24, emissiveIntensity: .55, metalness: .7, roughness: .24 });
   const wireMaterial = new THREE.MeshBasicMaterial({ color: 0xf04a24, wireframe: true, transparent: true, opacity: 0 });
+  const acousticMeshMaterial = new THREE.MeshPhysicalMaterial({ color: 0x101213, roughness: .94, sheen: .72, sheenColor: 0x595d5b, transparent: true, opacity: .94 });
 
   const pieces = [];
   const register = (mesh, base, explode, type = "shell") => {
@@ -124,51 +125,91 @@
     mesh.userData.base = base.clone();
     mesh.userData.explode = explode.clone();
     mesh.userData.type = type;
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
+    mesh.traverse((child) => {
+      if (!child.isMesh) return;
+      child.castShadow = true;
+      child.receiveShadow = true;
+    });
     product.add(mesh);
     pieces.push(mesh);
     return mesh;
   };
 
+  const roundedPath = (target, width, height, radius) => {
+    const x = -width / 2;
+    const y = -height / 2;
+    target.moveTo(x + radius, y);
+    target.lineTo(x + width - radius, y);
+    target.quadraticCurveTo(x + width, y, x + width, y + radius);
+    target.lineTo(x + width, y + height - radius);
+    target.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+    target.lineTo(x + radius, y + height);
+    target.quadraticCurveTo(x, y + height, x, y + height - radius);
+    target.lineTo(x, y + radius);
+    target.quadraticCurveTo(x, y, x + radius, y);
+  };
+
+  const roundedGeometry = (width, height, depth, radius = .28) => {
+    const shape = new THREE.Shape();
+    roundedPath(shape, width, height, radius);
+    const geometry = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelSegments: 4, steps: 1, bevelSize: .04, bevelThickness: .04, curveSegments: 10 });
+    geometry.center();
+    return geometry;
+  };
+
+  const roundedRingGeometry = (width, height, thickness, depth, radius = .3) => {
+    const shape = new THREE.Shape();
+    roundedPath(shape, width, height, radius);
+    const hole = new THREE.Path();
+    roundedPath(hole, width - thickness * 2, height - thickness * 2, Math.max(.08, radius - thickness));
+    shape.holes.push(hole);
+    const geometry = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: .035, bevelThickness: .035, curveSegments: 9 });
+    geometry.center();
+    return geometry;
+  };
+
   const bandCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-2.1, -.25, 0), new THREE.Vector3(-2.05, 1.55, 0),
-    new THREE.Vector3(-1.2, 2.5, 0), new THREE.Vector3(0, 2.82, 0),
-    new THREE.Vector3(1.2, 2.5, 0), new THREE.Vector3(2.05, 1.55, 0), new THREE.Vector3(2.1, -.25, 0)
+    new THREE.Vector3(-2.02, .55, 0), new THREE.Vector3(-1.98, 1.72, 0),
+    new THREE.Vector3(-1.28, 2.62, 0), new THREE.Vector3(0, 2.96, 0),
+    new THREE.Vector3(1.28, 2.62, 0), new THREE.Vector3(1.98, 1.72, 0), new THREE.Vector3(2.02, .55, 0)
   ]);
-  const band = register(new THREE.Mesh(new THREE.TubeGeometry(bandCurve, 120, .14, 16, false), shellMaterial), new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 1.15, -.7), "band");
-  const bandInner = register(new THREE.Mesh(new THREE.TubeGeometry(bandCurve, 120, .075, 12, false), accentMaterial), new THREE.Vector3(0, 0, -.06), new THREE.Vector3(0, 1.45, -1), "internal");
+  const band = register(new THREE.Mesh(new THREE.TubeGeometry(bandCurve, 96, .13, 14, false), shellMaterial), new THREE.Vector3(0, 0, -.12), new THREE.Vector3(0, 1.25, -.8), "band");
+  const bandRail = register(new THREE.Mesh(new THREE.TubeGeometry(bandCurve, 96, .055, 10, false), metalMaterial), new THREE.Vector3(0, 0, .1), new THREE.Vector3(0, 1.48, -.35), "metal");
+  const canopyCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-1.48, 2.24, 0), new THREE.Vector3(-.78, 2.68, 0),
+    new THREE.Vector3(0, 2.8, 0), new THREE.Vector3(.78, 2.68, 0), new THREE.Vector3(1.48, 2.24, 0)
+  ]);
+  const canopy = register(new THREE.Mesh(new THREE.TubeGeometry(canopyCurve, 72, .19, 14, false), cushionMaterial), new THREE.Vector3(0, 0, .06), new THREE.Vector3(0, 1.78, .4), "cushion");
 
-  const hotspotTargets = { band, driver: null, core: null };
+  const hotspotTargets = { band: canopy, driver: null, core: null };
   [-1, 1].forEach((side) => {
-    const x = side * 2.08;
-    const shell = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, .48, 64), shellMaterial);
-    shell.rotation.z = Math.PI / 2;
-    register(shell, new THREE.Vector3(x, -.42, 0), new THREE.Vector3(side * 1.7, 0, 0), "shell");
+    const x = side * 1.86;
+    const shell = register(new THREE.Mesh(roundedGeometry(1.48, 1.82, .38, .36), shellMaterial), new THREE.Vector3(x, -.46, -.22), new THREE.Vector3(side * 1.12, 0, -1.05), "shell");
 
-    const shellDetail = new THREE.Mesh(new THREE.TorusGeometry(.72, .055, 12, 80), accentMaterial);
-    shellDetail.rotation.y = Math.PI / 2;
-    register(shellDetail, new THREE.Vector3(x + side * .255, -.42, 0), new THREE.Vector3(side * 2.25, 0, 0), "accent");
+    const shellDetail = register(new THREE.Mesh(roundedRingGeometry(1.31, 1.65, .1, .08, .3), accentMaterial), new THREE.Vector3(x, -.46, .015), new THREE.Vector3(side * 1.38, 0, -.48), "accent");
 
-    const cushion = new THREE.Mesh(new THREE.TorusGeometry(.76, .22, 20, 80), cushionMaterial);
-    cushion.rotation.y = Math.PI / 2;
-    register(cushion, new THREE.Vector3(x - side * .35, -.42, 0), new THREE.Vector3(side * -.9, 0, 0), "cushion");
+    const driver = new THREE.Mesh(new THREE.CylinderGeometry(.55, .55, .15, 56), membraneMaterial);
+    driver.rotation.x = Math.PI / 2;
+    register(driver, new THREE.Vector3(x, -.46, .13), new THREE.Vector3(side * 1.72, 0, .42), "internal");
 
-    const driver = new THREE.Mesh(new THREE.CylinderGeometry(.67, .67, .16, 64), membraneMaterial);
-    driver.rotation.z = Math.PI / 2;
-    register(driver, new THREE.Vector3(x - side * .05, -.42, 0), new THREE.Vector3(side * .72, 0, 0), "internal");
+    const diaphragm = new THREE.Mesh(new THREE.CylinderGeometry(.39, .48, .07, 56), accentMaterial);
+    diaphragm.rotation.x = Math.PI / 2;
+    register(diaphragm, new THREE.Vector3(x, -.46, .23), new THREE.Vector3(side * 2.04, 0, .82), "internal");
 
-    const diaphragm = new THREE.Mesh(new THREE.CylinderGeometry(.48, .58, .07, 64), accentMaterial);
-    diaphragm.rotation.z = Math.PI / 2;
-    register(diaphragm, new THREE.Vector3(x + side * .08, -.42, 0), new THREE.Vector3(side * 1.2, 0, 0), "internal");
+    const core = new THREE.Mesh(new THREE.CylinderGeometry(.2, .2, .2, 32), coreMaterial);
+    core.rotation.x = Math.PI / 2;
+    register(core, new THREE.Vector3(x, -.46, .29), new THREE.Vector3(side * 2.38, 0, .18), "core");
 
-    const core = new THREE.Mesh(new THREE.CylinderGeometry(.24, .24, .28, 32), coreMaterial);
-    core.rotation.z = Math.PI / 2;
-    register(core, new THREE.Vector3(x + side * .2, -.42, 0), new THREE.Vector3(side * 1.58, 0, 0), "core");
+    const grille = new THREE.Mesh(new THREE.CircleGeometry(.53, 48), wireMaterial.clone());
+    register(grille, new THREE.Vector3(x, -.46, .345), new THREE.Vector3(side * 1.86, 0, 1.24), "wire");
 
-    const grille = new THREE.Mesh(new THREE.CircleGeometry(.82, 48), wireMaterial.clone());
-    grille.rotation.y = side > 0 ? Math.PI / 2 : -Math.PI / 2;
-    register(grille, new THREE.Vector3(x - side * .18, -.42, 0), new THREE.Vector3(side * -.42, 0, 0), "wire");
+    const acousticMesh = new THREE.Mesh(new THREE.CircleGeometry(.54, 56), acousticMeshMaterial.clone());
+    register(acousticMesh, new THREE.Vector3(x, -.46, .455), new THREE.Vector3(side * 1.72, 0, 1.42), "cover");
+
+    const cushion = register(new THREE.Mesh(roundedRingGeometry(1.42, 1.74, .24, .26, .38), cushionMaterial), new THREE.Vector3(x, -.46, .49), new THREE.Vector3(side * 1.42, 0, 1.58), "cushion");
+
+    const sensor = new THREE.Mesh(new THREE.CircleGeometry(.065, 20), coreMaterial);
+    register(sensor, new THREE.Vector3(x + side * .38, -.05, .64), new THREE.Vector3(side * 1.55, .3, 1.82), "core");
 
     if (side === 1) {
       hotspotTargets.driver = driver;
@@ -176,11 +217,26 @@
     }
   });
 
-  const yokeMaterial = new THREE.MeshStandardMaterial({ color: 0x777a78, metalness: .96, roughness: .16 });
+  const yokeMaterial = new THREE.MeshStandardMaterial({ color: 0x858986, metalness: .97, roughness: .14 });
   [-1, 1].forEach((side) => {
-    const yoke = new THREE.Mesh(new THREE.BoxGeometry(.16, 1.2, .16), yokeMaterial);
-    register(yoke, new THREE.Vector3(side * 2.08, .62, 0), new THREE.Vector3(side * 1.1, .45, -.2), "metal");
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, 1.12, 18), yokeMaterial);
+    register(arm, new THREE.Vector3(side * 2.02, .86, -.02), new THREE.Vector3(side * .8, .62, -.35), "metal");
+    const yokeCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(side * 2.02, .34, 0),
+      new THREE.Vector3(side * 2.28, .1, 0),
+      new THREE.Vector3(side * 2.34, -.48, 0),
+      new THREE.Vector3(side * 2.12, -.84, 0)
+    ]);
+    const yoke = new THREE.Mesh(new THREE.TubeGeometry(yokeCurve, 42, .065, 10, false), yokeMaterial);
+    register(yoke, new THREE.Vector3(0, 0, 0), new THREE.Vector3(side * 1.05, .34, -.2), "metal");
   });
+
+  const crown = new THREE.Mesh(new THREE.CylinderGeometry(.17, .17, .22, 28), yokeMaterial);
+  crown.position.set(2.38, .12, -.03);
+  crown.rotation.z = Math.PI / 2;
+  register(crown, crown.position.clone(), new THREE.Vector3(1.3, .55, -.35), "metal");
+  const modeButton = new THREE.Mesh(roundedGeometry(.13, .34, .1, .055), yokeMaterial);
+  register(modeButton, new THREE.Vector3(-2.49, .08, -.02), new THREE.Vector3(-1.28, .42, -.22), "metal");
 
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(28, 28), new THREE.ShadowMaterial({ color: 0x2a2825, transparent: true, opacity: .13 }));
   floor.rotation.x = -Math.PI / 2;
@@ -291,6 +347,7 @@
       target.y += Math.sin(time * .0007 + index * .8) * .025 * explode;
       piece.position.lerp(target, .075);
       if (piece.userData.type === "wire") piece.material.opacity = .08 + xray * .72;
+      if (piece.userData.type === "cover") piece.material.opacity = .94 - explode * .42 - xray * .48;
     });
     shellMaterial.opacity = 1 - xray * .76;
     shellMaterial.depthWrite = xray < .45;

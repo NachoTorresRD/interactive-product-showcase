@@ -5,13 +5,13 @@
 - **Live experience:** https://product.ntdesweb.dev/
 - **Explore more NTDESWEB experiments:** https://fx.ntdesweb.dev/
 
-A cinematic product-presentation system expressed through HALO/01, a clearly labeled speculative spatial-audio object. The showcase demonstrates responsive lighting, exploded anatomy, internal view, hotspots, zoom, free rotation and live material changes without turning into an e-commerce landing page.
+A cinematic product-presentation system expressed through HALO/02, a clearly labeled speculative modern over-ear spatial-audio object. The showcase demonstrates responsive lighting, exploded anatomy, internal view, hotspots, zoom, free rotation and live material changes without turning into an e-commerce landing page.
 
 ![Interactive Product Showcase preview](assets/preview.gif)
 
 ## Experience design
 
-- Procedural over-ear object built entirely from Three.js geometry.
+- Procedural over-ear object with rounded aluminum cups, suspended canopy, telescoping arms and layered acoustic internals, built entirely from Three.js geometry.
 - Six scroll-directed scenes with reversible assembly and camera choreography.
 - Pointer-reactive product weight and independent studio-light response.
 - Exploded view across shell, cushions, drivers, diaphragms and control cores.
